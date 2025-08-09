@@ -15,7 +15,14 @@ class ChessLoFiApp {
         this.createBoard();
         this.setupEventListeners();
         this.updateGameInfo();
-        this.animationManager.createBackgroundParticles();
+        
+        // Ottimizza performance in base al device
+        this.animationManager.optimizeForDevice();
+        
+        // Crea particelle solo se non mobile
+        if (!this.animationManager.isMobile) {
+            this.animationManager.createBackgroundParticles();
+        }
         
         // Assicurati che l'audio sia attivo by default
         this.ensureAudioIsActive();

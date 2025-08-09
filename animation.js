@@ -4,10 +4,34 @@ class AnimationManager {
         this.animationQueue = [];
         this.particlesEnabled = true;
         this.soundEnabled = true;
+        this.isMobile = this.detectMobile();
+        this.performanceMode = this.isMobile ? 'mobile' : 'desktop';
+    }
+
+    detectMobile() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+               window.innerWidth <= 768 || 
+               ('ontouchstart' in window) ||
+               (navigator.maxTouchPoints > 0);
+    }
+
+    // Ottimizza le performance in base al device
+    optimizeForDevice() {
+        if (this.isMobile) {
+            // Riduci il numero di particelle su mobile
+            this.particlesEnabled = false;
+            
+            // Imposta il corpo per ottimizzazioni touch
+            document.body.style.touchAction = 'pan-x pan-y';
+            document.body.style.webkitUserSelect = 'none';
+            document.body.style.userSelect = 'none';
+            
+            console.log('🔧 Ottimizzazioni mobile attivate');
+        }
     }
 
     async animateMove(fromSquare, toSquare, piece, pieceColor, duration = 400) {
-        // Animazione ultra-smooth con durata dinamica
+        // Animazione ultra-smooth con durata dinamica ottimizzata per mobile
         return new Promise(resolve => {
             const pieceElement = fromSquare.querySelector('.piece');
             if (!pieceElement) {
@@ -21,10 +45,20 @@ class AnimationManager {
             const deltaX = toRect.left - fromRect.left;
             const deltaY = toRect.top - fromRect.top;
 
-            // Applica animazione smooth al pezzo con durata dinamica
-            pieceElement.style.transition = `transform ${duration}ms cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
-            pieceElement.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.05)`;
+            // Ottimizzazioni mobile per performance
+            const optimizedDuration = this.isMobile ? Math.min(duration, 300) : duration;
+            const easing = this.isMobile ? 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            const scale = this.isMobile ? 1.02 : 1.05; // Scala ridotta su mobile per fluidità
+
+            // Applica animazione smooth al pezzo con ottimizzazioni mobile
+            pieceElement.style.transition = `transform ${optimizedDuration}ms ${easing}`;
+            pieceElement.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(${scale})`;
             pieceElement.style.zIndex = '1000';
+            
+            // Attiva hardware acceleration su mobile
+            if (this.isMobile) {
+                pieceElement.style.willChange = 'transform';
+            }
 
             // Aspetta l'animazione di movimento
             setTimeout(() => {
@@ -34,16 +68,32 @@ class AnimationManager {
                     <img src="${piece}" alt="${pieceColor} piece" draggable="false">
                 </div>`;
                 
-                // Highlight rosso smooth che appare e scompare
-                this.addSmoothRedHighlight(toSquare, duration);
+                // Highlight rosso smooth che appare e scompare (ottimizzato per mobile)
+                this.addSmoothRedHighlight(toSquare, optimizedDuration);
                 
                 // Animazione di atterraggio soddisfacente con durata proporzionale
                 const newPiece = toSquare.querySelector('.piece');
                 if (newPiece) {
-                    const landingDuration = Math.max(duration * 1.5, 300); // Minimo 300ms
-                    newPiece.style.animation = `landingSatisfying ${landingDuration}ms cubic-bezier(0.34, 1.56, 0.64, 1)`;
+                    const landingDuration = this.isMobile ? 
+                        Math.max(optimizedDuration * 1.2, 200) : // Mobile: durata ridotta
+                        Math.max(duration * 1.5, 300); // Desktop: durata normale
+                    
+                    const landingEasing = this.isMobile ? 
+                        'cubic-bezier(0.25, 0.8, 0.25, 1)' : // Mobile: easing più semplice
+                        'cubic-bezier(0.34, 1.56, 0.64, 1)'; // Desktop: easing elastico
+                    
+                    newPiece.style.animation = `landingSatisfying ${landingDuration}ms ${landingEasing}`;
+                    
+                    // Attiva hardware acceleration per il landing
+                    if (this.isMobile) {
+                        newPiece.style.willChange = 'transform';
+                    }
+                    
                     setTimeout(() => {
                         newPiece.style.animation = '';
+                        if (this.isMobile) {
+                            newPiece.style.willChange = 'auto'; // Rilascia hardware acceleration
+                        }
                     }, landingDuration);
                 }
 
@@ -52,8 +102,15 @@ class AnimationManager {
                     this.playMoveSound();
                 }
 
+                // Rilascia hardware acceleration per il pezzo in movimento
+                if (this.isMobile) {
+                    setTimeout(() => {
+                        pieceElement.style.willChange = 'auto';
+                    }, 50);
+                }
+
                 resolve();
-            }, duration);
+            }, optimizedDuration);
         });
     }
 
@@ -190,19 +247,29 @@ class AnimationManager {
     }
 
     addSmoothRedHighlight(square, baseDuration = 400) {
-        // Aggiunge classe per highlight rosso smooth
+        // Aggiunge classe per highlight rosso smooth (ottimizzato per mobile)
         square.classList.add('move-highlight');
         
-        // Durata proporzionale alla velocità del movimento
-        const highlightDuration = Math.max(baseDuration * 3, 800); // Minimo 800ms
+        // Durata ottimizzata per mobile (più breve per evitare lag)
+        const highlightDuration = this.isMobile ? 
+            Math.max(baseDuration * 2, 500) : // Mobile: durata ridotta
+            Math.max(baseDuration * 3, 800); // Desktop: durata normale
+        
+        // Attiva hardware acceleration per highlight su mobile
+        if (this.isMobile) {
+            square.style.willChange = 'background-color, box-shadow';
+        }
         
         // Rimuove automaticamente con fade CSS
         setTimeout(() => {
             square.classList.remove('move-highlight');
+            if (this.isMobile) {
+                square.style.willChange = 'auto';
+            }
         }, highlightDuration);
     }
 
-    // Nuovo metodo per animazione cattura con durata dinamica
+    // Nuovo metodo per animazione cattura con durata dinamica (ottimizzato per mobile)
     async animateCapture(fromSquare, toSquare, piece, pieceColor, duration = 400) {
         return new Promise(resolve => {
             const pieceElement = fromSquare.querySelector('.piece');
@@ -213,15 +280,31 @@ class AnimationManager {
                 return;
             }
 
-            // Durata per esplosione (più veloce del movimento)
-            const explodeDuration = Math.max(duration * 0.75, 150);
-            const moveDuration = Math.max(duration * 0.9, 200);
-            const slamDuration = Math.max(duration * 1.25, 300);
+            // Durate ottimizzate per mobile
+            const explodeDuration = this.isMobile ? 
+                Math.max(duration * 0.6, 120) : // Mobile: più veloce
+                Math.max(duration * 0.75, 150); // Desktop: normale
+            const moveDuration = this.isMobile ? 
+                Math.max(duration * 0.8, 150) : // Mobile: più veloce
+                Math.max(duration * 0.9, 200); // Desktop: normale
+            const slamDuration = this.isMobile ? 
+                Math.max(duration * 1.1, 200) : // Mobile: meno elaborato
+                Math.max(duration * 1.25, 300); // Desktop: normale
 
             // Animazione cattura più drammatica
             if (capturedPiece) {
+                // Easing semplificato per mobile
+                const captureEasing = this.isMobile ? 
+                    'cubic-bezier(0.25, 0.8, 0.25, 1)' : 
+                    'cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                
+                // Attiva hardware acceleration
+                if (this.isMobile) {
+                    capturedPiece.style.willChange = 'transform, opacity';
+                }
+                
                 // Pezzo catturato "esplode" con durata dinamica
-                capturedPiece.style.animation = `captureExplode ${explodeDuration}ms cubic-bezier(0.68, -0.55, 0.265, 1.55)`;
+                capturedPiece.style.animation = `captureExplode ${explodeDuration}ms ${captureEasing}`;
                 setTimeout(() => {
                     toSquare.innerHTML = '';
                 }, explodeDuration);
@@ -233,9 +316,20 @@ class AnimationManager {
             const deltaX = toRect.left - fromRect.left;
             const deltaY = toRect.top - fromRect.top;
 
+            // Movimento ottimizzato per mobile
+            const moveEasing = this.isMobile ? 
+                'cubic-bezier(0.25, 0.8, 0.25, 1)' : 
+                'cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+            const moveScale = this.isMobile ? 1.05 : 1.1; // Scala ridotta su mobile
+            
+            // Attiva hardware acceleration
+            if (this.isMobile) {
+                pieceElement.style.willChange = 'transform';
+            }
+
             // Movimento più aggressivo per cattura con durata dinamica
-            pieceElement.style.transition = `transform ${moveDuration}ms cubic-bezier(0.68, -0.55, 0.265, 1.55)`;
-            pieceElement.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.1)`;
+            pieceElement.style.transition = `transform ${moveDuration}ms ${moveEasing}`;
+            pieceElement.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(${moveScale})`;
             pieceElement.style.zIndex = '1000';
 
             setTimeout(() => {
@@ -245,25 +339,55 @@ class AnimationManager {
                     <img src="${piece}" alt="${pieceColor} piece" draggable="false">
                 </div>`;
                 
-                // Highlight rosso più intenso per catture con durata proporzionale
-                const highlightDuration = Math.max(duration * 4, 1000); // Minimo 1s
+                // Highlight rosso più intenso per catture (ottimizzato per mobile)
+                const highlightDuration = this.isMobile ? 
+                    Math.max(duration * 2.5, 600) : // Mobile: durata ridotta
+                    Math.max(duration * 4, 1000); // Desktop: durata normale
+                
+                // Attiva hardware acceleration per highlight su mobile
+                if (this.isMobile) {
+                    toSquare.style.willChange = 'background-color, box-shadow';
+                }
+                
                 toSquare.classList.add('capture-highlight');
                 setTimeout(() => {
                     toSquare.classList.remove('capture-highlight');
+                    if (this.isMobile) {
+                        toSquare.style.willChange = 'auto';
+                    }
                 }, highlightDuration);
                 
                 // Animazione atterraggio più potente con durata dinamica
                 const newPiece = toSquare.querySelector('.piece');
                 if (newPiece) {
-                    newPiece.style.animation = `captureSlam ${slamDuration}ms cubic-bezier(0.68, -0.55, 0.265, 1.55)`;
+                    const slamEasing = this.isMobile ? 
+                        'cubic-bezier(0.25, 0.8, 0.25, 1)' : 
+                        'cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                    
+                    // Attiva hardware acceleration
+                    if (this.isMobile) {
+                        newPiece.style.willChange = 'transform';
+                    }
+                    
+                    newPiece.style.animation = `captureSlam ${slamDuration}ms ${slamEasing}`;
                     setTimeout(() => {
                         newPiece.style.animation = '';
+                        if (this.isMobile) {
+                            newPiece.style.willChange = 'auto';
+                        }
                     }, slamDuration);
                 }
 
                 // Suono cattura più incisivo
                 if (this.soundEnabled) {
                     this.playCaptureSound();
+                }
+
+                // Rilascia hardware acceleration
+                if (this.isMobile) {
+                    setTimeout(() => {
+                        pieceElement.style.willChange = 'auto';
+                    }, 50);
                 }
 
                 resolve();
