@@ -1,0 +1,712 @@
+/* Reset e base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0a0a0a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #e5e5e5;
+}
+
+/* Container principale */
+.app-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100vw;
+    gap: 15px;
+}
+
+/* Scacchiera minimale moderna */
+.chessboard {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    width: min(90vw, 90vh);
+    height: min(90vw, 90vh);
+    max-width: 640px;
+    max-height: 640px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 
+        0 20px 40px -8px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(64, 64, 64, 0.6);
+    background: #1a1a1a;
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Rimosso effetto zoom hover dalla scacchiera */
+
+/* Caselle moderne borderless */
+.square {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+/* Gli angoli arrotondati sono gestiti automaticamente dal contenitore con overflow: hidden */
+
+.square.light {
+    background: #404040;
+}
+
+.square.dark {
+    background: #2a2a2a;
+}
+
+.square:hover {
+    background: #505050;
+    z-index: 10;
+}
+
+.square.highlighted {
+    background: rgba(220, 38, 38, 0.4) !important;
+    box-shadow: inset 0 0 0 2px #dc2626;
+    transition: all 0.3s ease-out;
+}
+
+.square.last-move {
+    background: rgba(220, 38, 38, 0.3) !important;
+    box-shadow: inset 0 0 0 1px #dc2626;
+    transition: all 0.3s ease-out;
+}
+
+.square.selected {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.1) 70%, transparent 100%) !important;
+    box-shadow: 
+        inset 0 0 0 2px rgba(59, 130, 246, 0.8),
+        inset 0 0 0 4px rgba(255, 255, 255, 0.3),
+        0 0 20px rgba(59, 130, 246, 0.4);
+    animation: selectedPulse 2s infinite;
+}
+
+@keyframes selectedPulse {
+    0%, 100% { 
+        box-shadow: 
+            inset 0 0 0 2px rgba(59, 130, 246, 0.8),
+            inset 0 0 0 4px rgba(255, 255, 255, 0.3),
+            0 0 20px rgba(59, 130, 246, 0.4);
+        transform: scale(1);
+    }
+    50% { 
+        box-shadow: 
+            inset 0 0 0 3px rgba(59, 130, 246, 1),
+            inset 0 0 0 6px rgba(255, 255, 255, 0.5),
+            0 0 30px rgba(59, 130, 246, 0.6);
+        transform: scale(1.02);
+    }
+}
+
+.square.possible-move {
+    background: rgba(255, 255, 255, 0.15) !important;
+    position: relative;
+    transition: all 0.3s ease-out;
+}
+
+.square.possible-move::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    opacity: 0.7;
+    transition: all 0.3s ease-out;
+}
+
+/* Highlight rosso per mosse */
+.square.move-highlight {
+    background: rgba(220, 38, 38, 0.6) !important;
+    box-shadow: inset 0 0 0 2px #dc2626;
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Highlight rosso più intenso per catture */
+.square.capture-highlight {
+    background: rgba(220, 38, 38, 0.8) !important;
+    box-shadow: 
+        inset 0 0 0 3px #dc2626,
+        0 0 20px rgba(220, 38, 38, 0.5);
+    transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Effetto di pericolo per check - Rosso pulsante con bagliore */
+.square.check-highlight {
+    background: radial-gradient(circle, rgba(255, 69, 0, 0.8) 0%, rgba(220, 38, 38, 0.6) 70%) !important;
+    box-shadow: 
+        inset 0 0 0 3px rgba(255, 69, 0, 0.9),
+        0 0 30px rgba(255, 69, 0, 0.7),
+        0 0 50px rgba(255, 69, 0, 0.4);
+    animation: checkDanger 1.2s ease-in-out infinite alternate;
+    z-index: 10 !important;
+    position: relative;
+}
+
+/* Effetto drammatico per checkmate - Rosso intenso lampeggiante */
+.square.checkmate-highlight {
+    background: radial-gradient(circle, rgba(139, 0, 0, 0.95) 0%, rgba(220, 38, 38, 0.8) 70%) !important;
+    box-shadow: 
+        inset 0 0 0 4px rgba(255, 255, 255, 1),
+        inset 0 0 0 6px rgba(139, 0, 0, 0.8),
+        0 0 40px rgba(139, 0, 0, 0.9),
+        0 0 80px rgba(139, 0, 0, 0.6),
+        0 0 120px rgba(139, 0, 0, 0.3);
+    animation: checkmateDestruction 1s ease-in-out infinite;
+    z-index: 10 !important;
+    position: relative;
+}
+
+/* Highlight grigio per stalemate */
+.square.stalemate-highlight {
+    background: rgba(128, 128, 128, 0.7) !important;
+    box-shadow: 
+        inset 0 0 0 3px #808080,
+        0 0 20px rgba(128, 128, 128, 0.5);
+    animation: stalemateGlow 2s ease-in-out infinite alternate;
+    z-index: 10 !important;
+    position: relative;
+}
+
+@keyframes possibleMovePulse {
+    0%, 100% { 
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    50% { 
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+}
+
+/* Animazione atterraggio soddisfacente - ridotta per immagini */
+@keyframes landingSatisfying {
+    0% { 
+        transform: scale(1.1) rotate(-2deg);
+        filter: drop-shadow(0 0 15px rgba(248, 113, 113, 0.6));
+    }
+    25% { 
+        transform: scale(0.95) rotate(1deg);
+    }
+    50% { 
+        transform: scale(1.02) rotate(-0.3deg);
+    }
+    75% { 
+        transform: scale(0.99) rotate(0.1deg);
+    }
+    100% { 
+        transform: scale(1) rotate(0deg);
+        filter: inherit;
+    }
+}
+
+/* Animazioni per catture */
+@keyframes captureExplode {
+    0% { 
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    50% { 
+        transform: scale(1.5) rotate(180deg);
+        opacity: 0.5;
+    }
+    100% { 
+        transform: scale(0) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes captureSlam {
+    0% { 
+        transform: scale(1.15) rotate(-3deg);
+        filter: drop-shadow(0 0 20px rgba(220, 38, 38, 0.8));
+    }
+    30% { 
+        transform: scale(0.9) rotate(1deg);
+    }
+    60% { 
+        transform: scale(1.05) rotate(-0.5deg);
+    }
+    100% { 
+        transform: scale(1) rotate(0deg);
+        filter: inherit;
+    }
+}
+
+/* Animazioni per stati del gioco */
+@keyframes checkDanger {
+    0% { 
+        box-shadow: 
+            inset 0 0 0 3px rgba(255, 69, 0, 0.7),
+            0 0 20px rgba(255, 69, 0, 0.5),
+            0 0 40px rgba(255, 69, 0, 0.3);
+        transform: scale(1);
+    }
+    100% { 
+        box-shadow: 
+            inset 0 0 0 3px rgba(255, 69, 0, 1),
+            0 0 40px rgba(255, 69, 0, 0.8),
+            0 0 70px rgba(255, 69, 0, 0.5);
+        transform: scale(1.02);
+    }
+}
+
+@keyframes checkmateDestruction {
+    0% { 
+        box-shadow: 
+            inset 0 0 0 4px rgba(255, 255, 255, 1),
+            inset 0 0 0 6px rgba(139, 0, 0, 0.6),
+            0 0 30px rgba(139, 0, 0, 0.7),
+            0 0 60px rgba(139, 0, 0, 0.4);
+        transform: scale(1) rotate(0deg);
+    }
+    25% {
+        transform: scale(1.03) rotate(0.5deg);
+    }
+    50% { 
+        box-shadow: 
+            inset 0 0 0 4px rgba(255, 255, 255, 1),
+            inset 0 0 0 6px rgba(139, 0, 0, 1),
+            0 0 50px rgba(139, 0, 0, 1),
+            0 0 100px rgba(139, 0, 0, 0.8),
+            0 0 150px rgba(139, 0, 0, 0.5);
+        transform: scale(1.05) rotate(0deg);
+    }
+    75% {
+        transform: scale(1.03) rotate(-0.5deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes stalemateGlow {
+    0% { 
+        box-shadow: 
+            inset 0 0 0 3px rgba(128, 128, 128, 0.7),
+            0 0 10px rgba(128, 128, 128, 0.3);
+    }
+    100% { 
+        box-shadow: 
+            inset 0 0 0 3px rgba(128, 128, 128, 1),
+            0 0 30px rgba(128, 128, 128, 0.7);
+    }
+}
+
+/* Pezzi minimal e moderni con immagini */
+.piece {
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.piece img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+    transition: all 0.2s ease;
+    pointer-events: none;
+}
+
+/* Stili per pezzi bianchi e neri - ora per immagini */
+.piece[data-color="white"] img {
+    filter: brightness(1.1) contrast(1.05);
+}
+
+.piece[data-color="black"] img {
+    filter: brightness(0.95) contrast(1.05);
+}
+
+/* Effetti hover subtle per immagini */
+.piece:hover {
+    transform: scale(1.05);
+    transition: all 0.15s ease;
+}
+
+.piece[data-color="white"]:hover img {
+    filter: brightness(1.2) contrast(1.1) drop-shadow(0 2px 4px rgba(255, 255, 255, 0.5));
+}
+
+.piece[data-color="black"]:hover img {
+    filter: brightness(1.05) contrast(1.1) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* Controlli overlay minimali dark */
+.controls-overlay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+}
+
+.app-container:hover .controls-overlay {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.control-group {
+    display: flex;
+    gap: 8px;
+    background: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 
+        0 10px 25px -5px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(64, 64, 64, 0.5);
+}
+
+.control-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: #404040;
+    color: #e5e5e5;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 
+        0 1px 3px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(96, 96, 96, 0.3);
+}
+
+.control-btn:hover {
+    background: #505050;
+    transform: translateY(-1px);
+    box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(96, 96, 96, 0.4);
+}
+
+.control-btn:active {
+    transform: translateY(0);
+    box-shadow: 
+        0 1px 3px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(148, 163, 184, 0.2);
+}
+
+.speed-slider {
+    background: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 
+        0 10px 25px -5px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(64, 64, 64, 0.5);
+}
+
+#speedSlider {
+    width: 120px;
+    height: 6px;
+    border-radius: 3px;
+    background: #404040;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#speedSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #dc2626;
+    cursor: pointer;
+    box-shadow: 
+        0 2px 8px rgba(220, 38, 38, 0.3),
+        0 0 0 2px #ffffff;
+    transition: all 0.2s ease;
+}
+
+#speedSlider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 
+        0 4px 12px rgba(220, 38, 38, 0.5),
+        0 0 0 3px rgba(26, 26, 26, 0.8);
+}
+
+/* Responsive ultra-fluido */
+@media (max-width: 768px) {
+    .chessboard {
+        width: 95vw;
+        height: 95vw;
+        border-radius: 20px;
+    }
+    
+    .controls-overlay {
+        top: 10px;
+        right: 10px;
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .control-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+    
+    .speed-slider {
+        padding: 8px 12px;
+    }
+    
+    #speedSlider {
+        width: 100px;
+    }
+}
+
+@media (max-width: 480px) {
+    .chessboard {
+        border-radius: 16px;
+    }
+    
+    .piece img {
+        width: 75%;
+        height: 75%;
+    }
+}
+
+/* Animazioni smooth per tutto */
+* {
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Rimuovi effetti non necessari */
+.particles {
+    display: none;
+}
+
+/* Nomi giocatori sopra e sotto la scacchiera */
+.player-name-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(26, 26, 26, 0.9);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    padding: 8px 16px;
+    border: 1px solid rgba(64, 64, 64, 0.5);
+    box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.6);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.player-name-display:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.5);
+}
+
+.player-color-indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(148, 163, 184, 0.4);
+    box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.player-color-indicator.black {
+    background: #000000;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.player-color-indicator.white {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.3);
+}
+
+.player-name-display .player-text {
+    color: #e5e5e5;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.player-name-display.top {
+    margin-bottom: 5px;
+}
+
+.player-name-display.bottom {
+    margin-top: 5px;
+}
+
+/* Effetto frantumazione per nomi giocatori */
+.player-name-shatter {
+    animation: shatterEffect 2s ease-out forwards;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes shatterEffect {
+    0% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    25% {
+        transform: scale(1.1) rotate(-2deg);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.2) rotate(1deg);
+        opacity: 0.6;
+        filter: blur(1px);
+    }
+    75% {
+        transform: scale(1.4) rotate(-3deg);
+        opacity: 0.3;
+        filter: blur(2px);
+    }
+    100% {
+        transform: scale(2) rotate(5deg);
+        opacity: 0;
+        filter: blur(4px);
+    }
+}
+
+.player-name-fragment {
+    position: absolute;
+    pointer-events: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    animation: fragmentFly 1.5s ease-out forwards;
+}
+
+@keyframes fragmentFly {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--random-x, 100px), var(--random-y, 100px)) rotate(var(--random-rotation, 360deg));
+        opacity: 0;
+    }
+}
+
+/* Overlay fine partita (per controllo manuale) */
+.game-over-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+.game-over-content {
+    background: rgba(10, 10, 10, 0.95);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    border: 2px solid rgba(64, 64, 64, 0.5);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    max-width: 400px;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    0% { 
+        opacity: 0; 
+        transform: translateY(30px) scale(0.9); 
+    }
+    100% { 
+        opacity: 1; 
+        transform: translateY(0) scale(1); 
+    }
+}
+
+.game-over-content h2 {
+    color: #e5e5e5;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.game-over-content p {
+    color: #b0b0b0;
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+}
+
+.new-game-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+.new-game-btn:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
+}
+
+/* Focus states accessibili */
+.control-btn:focus {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+#speedSlider:focus {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.new-game-btn:focus {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+}
