@@ -1,16 +1,16 @@
-# ♟️ Chess LoFi - Scacchiera Rilassante
+# ♟️ Chess Famous Games - Replay Storici
 
-Una scacchiera moderna e rilassante che gioca da sola, perfetta come widget antistress da tenere sullo schermo mentre si fa altro.
+Un'applicazione web moderna che riproduce le più famose partite di scacchi della storia, permettendo di rivivere i momenti più emozionanti del gioco degli scacchi.
 
 ## ✨ Caratteristiche
 
-- **🎮 Gioco Automatico**: L'IA gioca da sola con mosse intelligenti e variegate
-- **🎨 Design Moderno**: Interfaccia glassmorphism con gradienti fluidi
-- **⚡ Animazioni Smooth**: Transizioni fluide e effetti particellari
-- **🎵 Atmosfera Rilassante**: Suoni sintetici e particelle di sfondo
-- **🎛️ Controlli Intuitivi**: Play/Pause, velocità regolabile, reset
+- **🎭 Partite Storiche**: Database completo di partite famose con mosse autentiche
+- **🎮 Riproduzione Automatica**: Le partite si riproducono automaticamente con mosse intelligenti
+- **🎨 Design Moderno**: Interfaccia elegante e minimalista con animazioni fluide
+- **⚡ Controlli Intuitivi**: Play/Pause, velocità regolabile, reset e nuova partita
 - **📱 Responsive**: Ottimizzato per desktop e dispositivi mobili
-- **🪟 Widget-Ready**: Perfetto come finestra secondaria o widget desktop
+- **🎵 Effetti Audio**: Suoni sintetici per le mosse e le catture
+- **✨ Particelle di Sfondo**: Effetti visivi per un'esperienza immersiva
 
 ## 🚀 Come Usare
 
@@ -18,39 +18,42 @@ Una scacchiera moderna e rilassante che gioca da sola, perfetta come widget anti
 2. **Il gioco inizia automaticamente** dopo 1 secondo
 3. **Controlla la velocità** con lo slider nella barra superiore
 4. **Pausa/Riprendi** con i pulsanti di controllo
-5. **Interagisci manualmente** cliccando sui pezzi (pausa temporaneamente l'auto-play)
-6. **Personalizza l'atmosfera** con i toggle per suoni e particelle
+5. **Avvia una nuova partita** con il pulsante reset
+6. **Goditi la visualizzazione** delle partite storiche
 
-## 🎯 Perfetto Per
+## 🎯 Partite Incluse
 
-- **Pause di lavoro** - Guardare qualche mossa durante le pause
-- **Background** - Tenere aperto su uno schermo secondario
-- **Relax** - Effetto antistress con animazioni fluide
-- **Apprendimento** - Osservare strategie di gioco senza pressione
+- **Fischer vs Byrne 1956** - "Game of the Century" (Rosenwald Trophy)
+- **Morphy vs Duke of Brunswick 1858** - "Opera Game" (Paris Opera)
+- **Anderssen vs Kieseritzky 1851** - "Immortal Game" (London)
+- **Legall vs Saint Brie 1750** - "Legall's Mate" (Paris)
+- **Philidor vs NN 1750** - "Smothered Mate" (Paris)
+- **Reti vs Tartakower 1910** - "Queen Sacrifice" (Vienna)
+- **E molte altre partite storiche...**
 
 ## 🎨 Caratteristiche Visive
 
-- **Glassmorphism Design** con effetti di sfocatura
-- **Animazioni Cubiche** per movimenti naturali
-- **Particelle Fluttuanti** per atmosfera rilassante
+- **Design Minimalista** con scacchiera moderna
+- **Animazioni Fluide** per movimenti naturali dei pezzi
 - **Evidenziazione Mosse** con effetti luminosi
-- **Palette Colori Moderna** con gradienti soft
+- **Palette Colori Elegante** con contrasti ottimali
+- **Particelle Fluttuanti** per atmosfera immersiva
 
 ## ⚙️ Controlli Disponibili
 
-- **▶️ Play**: Avvia l'auto-play
-- **⏸️ Pause**: Mette in pausa il gioco
-- **🔄 Reset**: Ricomincia una nuova partita
-- **🎚️ Velocità**: Regola l'intervallo tra le mosse (500ms - 3s)
-- **🔊 Suoni**: Attiva/disattiva i suoni delle mosse
+- **▶️ Play**: Avvia la riproduzione automatica
+- **⏸️ Pause**: Mette in pausa la partita
+- **🔄 Reset**: Ricomincia la partita corrente
+- **🎚️ Velocità**: Regola l'intervallo tra le mosse (100ms - 2s)
+- **🎵 Suoni**: Attiva/disattiva i suoni delle mosse
 - **✨ Particelle**: Attiva/disattiva le particelle di sfondo
 
 ## 🎮 Interazione
 
-- **Click su pezzo**: Selezione manuale (pausa temporaneamente l'AI)
-- **Mosse evidenziate**: Visualizza le mosse possibili
-- **Hover effects**: Effetti visivi sui pezzi e caselle
-- **Auto-resume**: Riprende l'auto-play dopo 5 secondi di inattività
+- **Riproduzione Automatica**: Le partite si riproducono automaticamente
+- **Controlli**: Play/Pause, velocità regolabile e reset
+- **Visualizzazione**: Evidenziazione delle mosse e stati del gioco
+- **Nessuna Interazione Manuale**: L'app è progettata per la visualizzazione passiva
 
 ## 🛠️ Tecnologie
 
@@ -63,12 +66,13 @@ Una scacchiera moderna e rilassante che gioca da sola, perfetta come widget anti
 ## 📁 Struttura File
 
 ```
-Chess LoFi/
+Chess FamousGames/
 ├── index.html          # Struttura principale
 ├── style.css           # Stili e animazioni
 ├── chess-logic.js      # Logica del gioco degli scacchi
+├── famous-games.js     # Database delle partite storiche
 ├── animation.js        # Sistema di animazioni
-├── app.js             # Applicazione principale e AI
+├── app.js             # Applicazione principale
 ├── manifest.json      # Configurazione PWA
 └── README.md          # Documentazione
 ```
@@ -77,28 +81,38 @@ Chess LoFi/
 
 L'intelligenza artificiale implementata:
 
-- **Valutazione Posizionale**: Preferisce il controllo del centro
-- **Sviluppo Pezzi**: Priorità allo sviluppo nell'apertura
-- **Catture Intelligenti**: Valuta il valore dei pezzi catturati
-- **Variabilità**: Aggiunge casualità per partite sempre diverse
-- **Sicurezza Re**: Evita mosse pericolose per il re
+- **Riproduzione Storica**: Riproduce fedelmente le mosse delle partite originali
+- **Valutazione Posizionale**: Analizza le posizioni durante il gioco
+- **Gestione Partite**: Passa automaticamente alla partita successiva
+- **Modalità Random**: Seleziona casualmente le partite dal database
+- **Controllo Stato**: Rileva scacco matto, stallo e fine partita
 
 ## 🎨 Personalizzazione
 
 Modifica facilmente:
 
 - **Velocità default**: Cambia `autoPlaySpeed` in `app.js`
-- **Colori tema**: Modifica i gradienti in `style.css`
-- **Simboli pezzi**: Cambia gli Unicode in `chess-logic.js`
+- **Colori tema**: Modifica i colori in `style.css`
+- **Nuove partite**: Aggiungi partite al database in `famous-games.js`
 - **Effetti particelle**: Personalizza in `animation.js`
 
-## 🔧 Ottimizzazioni Widget
+## 🔧 Ottimizzazioni
 
 - **Gestione visibilità**: Pausa automatica quando la finestra è nascosta
 - **Performance**: Animazioni ottimizzate per CPU
 - **Memoria**: Pulizia automatica delle particelle
 - **Responsive**: Si adatta a diverse dimensioni finestra
 
+## 📚 Informazioni Storiche
+
+Ogni partita include:
+- **Nome della partita** e evento
+- **Giocatori** (bianco vs nero)
+- **Anno** di gioco
+- **Descrizione** del contesto storico
+- **Risultato** finale
+- **Sequenza completa** delle mosse
+
 ---
 
-**Buon relax con Chess LoFi! ♟️✨**
+**Buon divertimento con Chess Famous Games! ♟️✨**

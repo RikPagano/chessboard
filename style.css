@@ -56,7 +56,6 @@ body {
     align-items: center;
     justify-content: center;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: pointer;
 }
 
 /* Gli angoli arrotondati sono gestiti automaticamente dal contenitore con overflow: hidden */
@@ -69,10 +68,7 @@ body {
     background: #2a2a2a;
 }
 
-.square:hover {
-    background: #505050;
-    z-index: 10;
-}
+
 
 .square.highlighted {
     background: rgba(220, 38, 38, 0.4) !important;
@@ -86,48 +82,11 @@ body {
     transition: all 0.3s ease-out;
 }
 
-.square.selected {
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.1) 70%, transparent 100%) !important;
-    box-shadow: 
-        inset 0 0 0 2px rgba(59, 130, 246, 0.8),
-        inset 0 0 0 4px rgba(255, 255, 255, 0.3),
-        0 0 20px rgba(59, 130, 246, 0.4);
-    animation: selectedPulse 2s infinite;
-}
 
-@keyframes selectedPulse {
-    0%, 100% { 
-        box-shadow: 
-            inset 0 0 0 2px rgba(59, 130, 246, 0.8),
-            inset 0 0 0 4px rgba(255, 255, 255, 0.3),
-            0 0 20px rgba(59, 130, 246, 0.4);
-        transform: scale(1);
-    }
-    50% { 
-        box-shadow: 
-            inset 0 0 0 3px rgba(59, 130, 246, 1),
-            inset 0 0 0 6px rgba(255, 255, 255, 0.5),
-            0 0 30px rgba(59, 130, 246, 0.6);
-        transform: scale(1.02);
-    }
-}
 
-.square.possible-move {
-    background: rgba(255, 255, 255, 0.15) !important;
-    position: relative;
-    transition: all 0.3s ease-out;
-}
 
-.square.possible-move::after {
-    content: '';
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.8);
-    border-radius: 50%;
-    opacity: 0.7;
-    transition: all 0.3s ease-out;
-}
+
+
 
 /* Highlight rosso per mosse */
 .square.move-highlight {
@@ -182,16 +141,7 @@ body {
     position: relative;
 }
 
-@keyframes possibleMovePulse {
-    0%, 100% { 
-        transform: scale(1);
-        opacity: 0.6;
-    }
-    50% { 
-        transform: scale(1.2);
-        opacity: 0.8;
-    }
-}
+
 
 /* Animazione atterraggio soddisfacente - ridotta per immagini */
 @keyframes landingSatisfying {
@@ -309,7 +259,6 @@ body {
 
 /* Pezzi minimal e moderni con immagini */
 .piece {
-    cursor: pointer;
     user-select: none;
     transition: all 0.2s ease;
     position: relative;
@@ -338,19 +287,7 @@ body {
     filter: brightness(0.95) contrast(1.05);
 }
 
-/* Effetti hover subtle per immagini */
-.piece:hover {
-    transform: scale(1.05);
-    transition: all 0.15s ease;
-}
 
-.piece[data-color="white"]:hover img {
-    filter: brightness(1.2) contrast(1.1) drop-shadow(0 2px 4px rgba(255, 255, 255, 0.5));
-}
-
-.piece[data-color="black"]:hover img {
-    filter: brightness(1.05) contrast(1.1) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-}
 
 /* Controlli overlay minimali dark */
 .controls-overlay {

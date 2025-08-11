@@ -5,7 +5,6 @@ class ChessLoFiApp {
         this.isAutoPlaying = false;
         this.autoPlaySpeed = 1500; // milliseconds
         this.autoPlayTimeout = null;
-        this.selectedSquare = null;
         this.famousGames = new FamousGamesDatabase();
         
         this.init();
@@ -88,63 +87,14 @@ class ChessLoFiApp {
                     square.appendChild(pieceElement);
                 }
 
-                // Aggiungi event listener per l'interazione manuale (opzionale)
-                square.addEventListener('click', (e) => this.handleSquareClick(e, row, col));
+
 
                 chessboard.appendChild(square);
             }
         }
     }
 
-    handleSquareClick(e, row, col) {
-        // Interazione manuale (pausa l'auto-play temporaneamente)
-        if (this.isAutoPlaying) {
-            this.pauseAutoPlay();
-            setTimeout(() => this.startAutoPlay(), 5000); // Riprende dopo 5 secondi
-        }
 
-        const square = e.currentTarget;
-        const piece = this.game.board[row][col];
-
-        if (this.selectedSquare) {
-            // Tentativo di mossa
-            const fromRow = parseInt(this.selectedSquare.dataset.row);
-            const fromCol = parseInt(this.selectedSquare.dataset.col);
-
-            if (fromRow === row && fromCol === col) {
-                // Deseleziona se si clicca sulla stessa casella
-                this.deselectSquare();
-                return;
-            }
-
-            const success = this.game.makeMove(fromRow, fromCol, row, col);
-            if (success) {
-                this.executeMove(this.selectedSquare, square);
-            }
-            this.deselectSquare();
-        } else if (piece && piece.color === this.game.currentPlayer) {
-            // Selezione di un pezzo
-            this.selectSquare(square, row, col);
-        }
-    }
-
-    selectSquare(square, row, col) {
-        this.deselectSquare();
-        this.selectedSquare = square;
-        square.classList.add('selected');
-        
-        // Mostra le mosse possibili
-        const possibleMoves = this.game.getPossibleMoves(row, col);
-        this.animationManager.showPossibleMoves(possibleMoves, document.getElementById('chessboard'));
-    }
-
-    deselectSquare() {
-        if (this.selectedSquare) {
-            this.selectedSquare.classList.remove('selected');
-            this.selectedSquare = null;
-        }
-        this.animationManager.hidePossibleMoves();
-    }
 
     async executeMove(fromSquare, toSquare, animationDuration = 400) {
         const piece = fromSquare.querySelector('.piece');
@@ -718,7 +668,6 @@ class ChessLoFiApp {
         this.game.reset();
         this.createBoard();
         this.updateGameInfo();
-        this.deselectSquare();
         
         // Riavvia automaticamente dopo il reset
         setTimeout(() => {
@@ -804,55 +753,4 @@ document.addEventListener('contextmenu', (e) => {
     e.preventDefault();
 });
 
-// Aggiungi stili per selezione e stati
-const gameStyles = `
-.square.selected {
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, transparent 70%) !important;
-    box-shadow: inset 0 0 0 3px rgba(59, 130, 246, 0.8);
-    animation: selectedPulse 1.5s infinite;
-}
 
-@keyframes selectedPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-}
-
-.control-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.info-panel {
-    transition: all 0.3s ease;
-}
-
-.info-panel:hover {
-    background: rgba(255, 255, 255, 0.15);
-}
-
-/* Stili per animazioni fluide */
-.piece {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.square {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Effetti hover minimal per immagini */
-.square:hover .piece {
-    transform: scale(1.03);
-}
-
-.square:hover .piece[data-color="white"] img {
-    filter: brightness(1.15) contrast(1.05) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
-}
-
-.square:hover .piece[data-color="black"] img {
-    filter: brightness(1.05) contrast(1.05) drop-shadow(0 1px 2px rgba(255, 255, 255, 0.2));
-}
-`;
-
-const gameStyleSheet = document.createElement('style');
-gameStyleSheet.textContent = gameStyles;
-document.head.appendChild(gameStyleSheet);
